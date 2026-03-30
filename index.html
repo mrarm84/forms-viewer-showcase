@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en" data-color="ocean" data-style="glass" data-anim="fade">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Showcase · Forms & Charts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+/* ─── RESET ─────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ─── COLOR THEMES ──────────────────────────────────────── */
+:root{
+  --bg:#03045e;--bg2:#023e8a;
+  --surface:rgba(0,119,182,.15);--surface2:rgba(0,180,216,.1);
+  --primary:#0077b6;--secondary:#00b4d8;--accent:#90e0ef;
+  --text:#caf0f8;--text2:rgba(202,240,248,.6);
+  --border:rgba(0,180,216,.25);
+  --c1:#0096c7;--c2:#48cae4;--c3:#90e0ef;--c4:#00b4d8;--c5:#caf0f8;--c6:#ade8f4;
+}
+[data-color="ocean"]   {--bg:#03045e;--bg2:#023e8a;--surface:rgba(0,119,182,.15);--surface2:rgba(0,180,216,.1);--primary:#0077b6;--secondary:#00b4d8;--accent:#90e0ef;--text:#caf0f8;--text2:rgba(202,240,248,.6);--border:rgba(0,180,216,.25);--c1:#0096c7;--c2:#48cae4;--c3:#90e0ef;--c4:#00b4d8;--c5:#caf0f8;--c6:#ade8f4}
+[data-color="forest"]  {--bg:#052e16;--bg2:#14532d;--surface:rgba(22,101,52,.25);--surface2:rgba(34,197,94,.08);--primary:#16a34a;--secondary:#22c55e;--accent:#86efac;--text:#dcfce7;--text2:rgba(220,252,231,.6);--border:rgba(34,197,94,.25);--c1:#16a34a;--c2:#22c55e;--c3:#4ade80;--c4:#86efac;--c5:#bbf7d0;--c6:#dcfce7}
+[data-color="sunset"]  {--bg:#1c0505;--bg2:#431407;--surface:rgba(194,65,12,.2);--surface2:rgba(249,115,22,.08);--primary:#ea580c;--secondary:#f97316;--accent:#fdba74;--text:#fff7ed;--text2:rgba(255,247,237,.6);--border:rgba(249,115,22,.3);--c1:#ea580c;--c2:#f97316;--c3:#fb923c;--c4:#fdba74;--c5:#fed7aa;--c6:#ffedd5}
+[data-color="purple"]  {--bg:#0d0020;--bg2:#1e0036;--surface:rgba(124,58,237,.15);--surface2:rgba(167,139,250,.08);--primary:#7c3aed;--secondary:#a78bfa;--accent:#ddd6fe;--text:#f5f3ff;--text2:rgba(245,243,255,.6);--border:rgba(167,139,250,.25);--c1:#7c3aed;--c2:#8b5cf6;--c3:#a78bfa;--c4:#c4b5fd;--c5:#ddd6fe;--c6:#ede9fe}
+[data-color="rose"]    {--bg:#1c0010;--bg2:#3d0027;--surface:rgba(190,18,60,.15);--surface2:rgba(251,113,133,.08);--primary:#be123c;--secondary:#fb7185;--accent:#fda4af;--text:#fff1f2;--text2:rgba(255,241,242,.6);--border:rgba(251,113,133,.25);--c1:#be123c;--c2:#e11d48;--c3:#fb7185;--c4:#fda4af;--c5:#fecdd3;--c6:#fff1f2}
+[data-color="midnight"]{--bg:#000000;--bg2:#0d0d0d;--surface:rgba(255,255,255,.04);--surface2:rgba(255,255,255,.07);--primary:#6366f1;--secondary:#818cf8;--accent:#a5b4fc;--text:#f8fafc;--text2:rgba(248,250,252,.5);--border:rgba(99,102,241,.2);--c1:#6366f1;--c2:#818cf8;--c3:#a5b4fc;--c4:#c7d2fe;--c5:#e0e7ff;--c6:#eef2ff}
+[data-color="arctic"]  {--bg:#f0f9ff;--bg2:#e0f2fe;--surface:rgba(255,255,255,.8);--surface2:rgba(224,242,254,.9);--primary:#0369a1;--secondary:#0ea5e9;--accent:#38bdf8;--text:#0c4a6e;--text2:rgba(12,74,110,.6);--border:rgba(14,165,233,.2);--c1:#0369a1;--c2:#0284c7;--c3:#0ea5e9;--c4:#38bdf8;--c5:#7dd3fc;--c6:#bae6fd}
+[data-color="crimson"] {--bg:#0c0000;--bg2:#1c0000;--surface:rgba(153,27,27,.15);--surface2:rgba(220,38,38,.08);--primary:#991b1b;--secondary:#dc2626;--accent:#fca5a5;--text:#fff5f5;--text2:rgba(255,245,245,.6);--border:rgba(220,38,38,.25);--c1:#991b1b;--c2:#b91c1c;--c3:#dc2626;--c4:#ef4444;--c5:#fca5a5;--c6:#fee2e2}
+[data-color="golden"]  {--bg:#0c0800;--bg2:#1c1400;--surface:rgba(146,64,14,.2);--surface2:rgba(217,119,6,.08);--primary:#b45309;--secondary:#d97706;--accent:#fbbf24;--text:#fefce8;--text2:rgba(254,252,232,.6);--border:rgba(217,119,6,.3);--c1:#92400e;--c2:#b45309;--c3:#d97706;--c4:#f59e0b;--c5:#fbbf24;--c6:#fcd34d}
+[data-color="emerald"] {--bg:#022c22;--bg2:#064e3b;--surface:rgba(6,95,70,.2);--surface2:rgba(16,185,129,.08);--primary:#059669;--secondary:#10b981;--accent:#34d399;--text:#ecfdf5;--text2:rgba(236,253,245,.6);--border:rgba(16,185,129,.25);--c1:#059669;--c2:#10b981;--c3:#34d399;--c4:#6ee7b7;--c5:#a7f3d0;--c6:#d1fae5}
+
+/* ─── STYLE THEMES ──────────────────────────────────────── */
+[data-style="glass"]     .card{background:var(--surface);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--border);border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+[data-style="minimal"]   .card{background:transparent;border:1px solid var(--border);border-radius:8px;box-shadow:none}
+[data-style="neuro"]     .card{background:var(--bg2);border:none;border-radius:20px;box-shadow:8px 8px 20px rgba(0,0,0,.45),-4px -4px 12px rgba(255,255,255,.03)}
+[data-style="brutal"]    .card{background:var(--surface);border:2.5px solid var(--text);border-radius:0;box-shadow:6px 6px 0 var(--text)}
+[data-style="retro"]     .card{background:var(--surface);border:2px dashed var(--secondary);border-radius:4px;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
+[data-style="material"]  .card{background:var(--surface);border:none;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.15),0 16px 48px rgba(0,0,0,.08)}
+[data-style="cyber"]     .card{background:var(--surface);border:1px solid var(--primary);border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 18px var(--primary),inset 0 0 18px rgba(0,0,0,.4);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+[data-style="pastel"]    .card{background:var(--surface2);border:none;border-radius:28px;box-shadow:0 4px 20px rgba(0,0,0,.07)}
+[data-style="corporate"] .card{background:var(--surface);border:1px solid var(--border);border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.08)}
+[data-style="neon"]      .card{background:var(--surface);border:1px solid var(--primary);border-radius:12px;box-shadow:0 0 8px var(--primary),0 0 30px rgba(0,0,0,.5),inset 0 0 20px rgba(0,0,0,.3)}
+
+/* inputs per style */
+[data-style="glass"]     .form-input,[data-style="glass"]     .form-select{background:rgba(255,255,255,.06);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:12px}
+[data-style="minimal"]   .form-input,[data-style="minimal"]   .form-select{background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;padding-left:0}
+[data-style="neuro"]     .form-input,[data-style="neuro"]     .form-select{background:var(--bg);border:none;border-radius:10px;box-shadow:inset 4px 4px 8px rgba(0,0,0,.4),inset -2px -2px 5px rgba(255,255,255,.03)}
+[data-style="brutal"]    .form-input,[data-style="brutal"]    .form-select{background:var(--surface);border:2px solid var(--text);border-radius:0;box-shadow:3px 3px 0 var(--text)}
+[data-style="retro"]     .form-input,[data-style="retro"]     .form-select{background:var(--bg);border:2px dashed var(--secondary);border-radius:2px;font-family:'JetBrains Mono',monospace}
+[data-style="material"]  .form-input,[data-style="material"]  .form-select{background:rgba(255,255,255,.07);border:none;border-bottom:2px solid var(--secondary);border-radius:4px 4px 0 0}
+[data-style="cyber"]     .form-input,[data-style="cyber"]     .form-select{background:rgba(0,0,0,.5);border:1px solid var(--primary);border-radius:0;box-shadow:0 0 8px rgba(0,0,0,.5);letter-spacing:.04em}
+[data-style="pastel"]    .form-input,[data-style="pastel"]    .form-select{background:var(--surface);border:none;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+[data-style="corporate"] .form-input,[data-style="corporate"] .form-select{background:var(--surface);border:1px solid var(--border);border-radius:4px}
+[data-style="neon"]      .form-input,[data-style="neon"]      .form-select{background:rgba(0,0,0,.5);border:1px solid var(--primary);border-radius:6px;box-shadow:0 0 8px var(--primary)}
+
+/* typography per style */
+[data-style="retro"]  body,[data-style="retro"]  .form-input{font-family:'JetBrains Mono',monospace}
+[data-style="cyber"]  {letter-spacing:.05em}
+[data-style="brutal"] {font-family:'Space Grotesk',sans-serif}
+[data-style="minimal"]{font-weight:300;letter-spacing:.02em}
+
+/* ─── ANIMATIONS ─────────────────────────────────────────── */
+@keyframes anim-fade  {from{opacity:0}to{opacity:1}}
+@keyframes anim-slide {from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes anim-bounce{0%{opacity:0;transform:scale(.4)}55%{transform:scale(1.06)}75%{transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
+@keyframes anim-zoom  {from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@keyframes anim-flip  {from{opacity:0;transform:perspective(500px) rotateY(90deg)}to{opacity:1;transform:perspective(500px) rotateY(0)}}
+
+[data-anim="fade"]   .animate{animation:anim-fade   .5s ease both}
+[data-anim="slide"]  .animate{animation:anim-slide  .5s ease both}
+[data-anim="bounce"] .animate{animation:anim-bounce .6s ease both}
+[data-anim="zoom"]   .animate{animation:anim-zoom   .45s ease both}
+[data-anim="flip"]   .animate{animation:anim-flip   .5s ease both}
+
+.animate:nth-child(1) {animation-delay:.04s}.animate:nth-child(2) {animation-delay:.08s}
+.animate:nth-child(3) {animation-delay:.12s}.animate:nth-child(4) {animation-delay:.16s}
+.animate:nth-child(5) {animation-delay:.20s}.animate:nth-child(6) {animation-delay:.24s}
+.animate:nth-child(7) {animation-delay:.28s}.animate:nth-child(8) {animation-delay:.32s}
+.animate:nth-child(9) {animation-delay:.36s}.animate:nth-child(10){animation-delay:.40s}
+.animate:nth-child(11){animation-delay:.44s}.animate:nth-child(12){animation-delay:.48s}
+.animate:nth-child(13){animation-delay:.52s}.animate:nth-child(14){animation-delay:.56s}
+
+/* ─── BASE ───────────────────────────────────────────────── */
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .4s,color .4s}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px}
+
+/* ─── HEADER ─────────────────────────────────────────────── */
+.app-header{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  padding:14px 28px;
+  background:var(--surface);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.header-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.ctrl-group{display:flex;flex-direction:column;gap:3px}
+.ctrl-label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text2)}
+.ctrl-group select{
+  appearance:none;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:.78rem;font-family:inherit;
+  padding:6px 26px 6px 10px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23ffffff70' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;
+  transition:border-color .2s;
+}
+.ctrl-group select:focus{outline:none;border-color:var(--primary)}
+.ctrl-group select option{background:#111827;color:#f1f5f9}
+[data-color="arctic"] .ctrl-group select option{background:#1e3a5f}
+
+/* ─── LAYOUT ─────────────────────────────────────────────── */
+.app-main{padding:28px;display:flex;flex-direction:column;gap:36px}
+.section-title{
+  font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:600;
+  color:var(--text);margin-bottom:18px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-title::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--border),transparent)}
+
+/* ─── CHARTS GRID ────────────────────────────────────────── */
+.charts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.chart-card{padding:18px 20px;transition:all .3s}
+.chart-card-title{
+  font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--text2);margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.badge{background:var(--primary);background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:2px 8px;border-radius:20px;font-size:.62rem;font-weight:600}
+.chart-container{position:relative;height:165px}
+
+/* ─── INPUTS GRID ────────────────────────────────────────── */
+.inputs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.input-card{padding:22px 24px;transition:all .3s}
+.input-card-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text2);margin-bottom:16px}
+.form-group{margin-bottom:13px}
+.form-label{display:block;font-size:.78rem;font-weight:500;color:var(--text2);margin-bottom:5px}
+
+/* inputs base */
+.form-input{
+  width:100%;padding:9px 13px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-size:.88rem;font-family:inherit;
+  transition:border-color .2s,box-shadow .2s;outline:none;
+}
+.form-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent)}
+.form-input::placeholder{color:var(--text2);opacity:.55}
+textarea.form-input{resize:vertical;min-height:88px}
+input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"]{color-scheme:dark}
+[data-color="arctic"] input[type="date"],[data-color="arctic"] input[type="time"],
+[data-color="arctic"] input[type="datetime-local"],[data-color="arctic"] input[type="month"],[data-color="arctic"] input[type="week"]{color-scheme:light}
+
+/* select */
+.form-select{
+  width:100%;padding:9px 34px 9px 13px;appearance:none;
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-size:.88rem;font-family:inherit;cursor:pointer;outline:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23ffffff60' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+  transition:border-color .2s,box-shadow .2s;
+}
+.form-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent)}
+.form-select option{background:#111827;color:#f1f5f9}
+
+/* range sliders */
+.fader-group{display:flex;flex-direction:column;gap:11px}
+.fader-item{display:grid;grid-template-columns:70px 1fr 44px;align-items:center;gap:10px}
+.fader-item label{font-size:.76rem;color:var(--text2);text-align:right}
+.fader-value{font-size:.72rem;font-weight:600;font-family:'JetBrains Mono',monospace;color:var(--primary);text-align:center;background:color-mix(in srgb,var(--primary) 15%,transparent);border-radius:4px;padding:1px 5px}
+input[type="range"]{
+  -webkit-appearance:none;width:100%;height:4px;border-radius:2px;cursor:pointer;outline:none;border:none;
+  background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--val,50%),var(--border) var(--val,50%),var(--border) 100%);
+}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent),0 2px 6px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}
+input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.25)}
+input[type="range"]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;border:none;background:var(--primary);cursor:pointer}
+
+/* number stepper */
+.number-wrap{display:flex}
+.num-btn{width:34px;height:40px;background:color-mix(in srgb,var(--primary) 18%,transparent);border:1px solid var(--border);color:var(--primary);cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:background .2s;flex-shrink:0}
+.num-btn:first-child{border-radius:10px 0 0 10px;border-right:none}
+.num-btn:last-child {border-radius:0 10px 10px 0;border-left:none}
+.num-btn:hover{background:color-mix(in srgb,var(--primary) 30%,transparent)}
+.number-wrap .form-input{border-radius:0;text-align:center}
+
+/* password toggle */
+.pwd-wrap{position:relative}
+.pwd-toggle{position:absolute;right:11px;top:50%;transform:translateY(-50%);cursor:pointer;opacity:.45;font-size:.9rem;background:none;border:none;color:var(--text);transition:opacity .2s}
+.pwd-toggle:hover{opacity:.9}
+
+/* search */
+.search-wrap{position:relative}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.45;font-size:.85rem;pointer-events:none}
+.search-wrap .form-input{padding-left:34px}
+
+/* toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.toggle-text{font-size:.85rem;color:var(--text)}
+.toggle{position:relative;width:42px;height:23px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:var(--border);border-radius:23px;cursor:pointer;transition:background .25s}
+.toggle-track::before{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .25s,box-shadow .25s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.toggle input:checked~.toggle-track{background:var(--primary)}
+.toggle input:checked~.toggle-track::before{transform:translateX(19px);box-shadow:0 0 8px color-mix(in srgb,var(--primary) 60%,transparent)}
+
+/* checkbox */
+.cb-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;cursor:pointer}
+.cb-row input{display:none}
+.cb-box{width:19px;height:19px;flex-shrink:0;border:2px solid var(--border);border-radius:5px;background:var(--surface2);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.cb-row input:checked~.cb-box{background:var(--primary);border-color:var(--primary)}
+.cb-row input:checked~.cb-box::after{content:'✓';color:#fff;font-size:.7rem;font-weight:700}
+.cb-label{font-size:.84rem;color:var(--text)}
+
+/* radio */
+.rb-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;cursor:pointer}
+.rb-row input{display:none}
+.rb-circle{width:19px;height:19px;flex-shrink:0;border:2px solid var(--border);border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.rb-row input:checked~.rb-circle{border-color:var(--primary)}
+.rb-row input:checked~.rb-circle::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--primary)}
+.rb-label{font-size:.84rem;color:var(--text)}
+
+/* color picker */
+input[type="color"]{-webkit-appearance:none;width:42px;height:42px;border-radius:10px;border:2px solid var(--border);cursor:pointer;padding:3px;background:var(--surface2)}
+input[type="color"]::-webkit-color-swatch-wrapper{padding:0;border-radius:6px}
+input[type="color"]::-webkit-color-swatch{border:none;border-radius:6px}
+.palette{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.swatch{width:30px;height:30px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:transform .2s,border-color .2s}
+.swatch:hover,.swatch.active{transform:scale(1.18);border-color:#fff}
+
+/* file drop */
+.file-drop{border:2px dashed var(--border);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface2);position:relative}
+.file-drop:hover,.file-drop.drag-over{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.file-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file-drop-icon{font-size:1.8rem;margin-bottom:6px;opacity:.65}
+.file-drop-text{font-size:.82rem;color:var(--text2)}
+.file-drop-sub{font-size:.72rem;color:var(--text2);opacity:.55;margin-top:3px}
+.file-list{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.file-item{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(--surface2);border-radius:7px;font-size:.76rem}
+.file-item span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-item span:last-child{opacity:.5}
+
+/* multiselect */
+.multiselect{position:relative}
+.ms-display{min-height:40px;padding:5px 34px 5px 9px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px;align-items:center;position:relative;transition:border-color .2s,box-shadow .2s}
+.multiselect.open .ms-display,.ms-display:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent)}
+.ms-tag{background:color-mix(in srgb,var(--primary) 22%,transparent);color:var(--primary);padding:2px 7px;border-radius:5px;font-size:.73rem;display:flex;align-items:center;gap:4px}
+.ms-tag button{background:none;border:none;color:inherit;cursor:pointer;font-size:.78rem;line-height:1;padding:0;opacity:.7}
+.ms-tag button:hover{opacity:1}
+.ms-placeholder{font-size:.84rem;color:var(--text2);opacity:.55}
+.ms-arrow{position:absolute;right:11px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none;font-size:.75rem}
+.ms-dropdown{display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:200;background:var(--bg2);border:1px solid var(--border);border-radius:10px;max-height:190px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.multiselect.open .ms-dropdown{display:block}
+.ms-option{padding:8px 13px;cursor:pointer;font-size:.84rem;display:flex;align-items:center;gap:9px;transition:background .15s}
+.ms-option:hover{background:color-mix(in srgb,var(--primary) 14%,transparent)}
+.ms-option.selected{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary)}
+.ms-check{width:15px;height:15px;border:2px solid var(--border);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ms-option.selected .ms-check{background:var(--primary);border-color:var(--primary)}
+.ms-option.selected .ms-check::after{content:'✓';color:#fff;font-size:.6rem}
+
+/* tags input */
+.tags-wrap{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:5px 9px;min-height:40px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;cursor:text;transition:border-color .2s,box-shadow .2s}
+.tags-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent)}
+.tag-chip{background:color-mix(in srgb,var(--primary) 22%,transparent);color:var(--primary);padding:3px 9px;border-radius:5px;font-size:.74rem;display:flex;align-items:center;gap:5px}
+.tag-chip button{background:none;border:none;color:inherit;cursor:pointer;font-size:.78rem;padding:0;opacity:.65;line-height:1}
+.tag-chip button:hover{opacity:1}
+.tags-input{border:none;background:transparent;color:var(--text);outline:none;font-family:inherit;font-size:.84rem;min-width:70px;flex:1}
+
+/* star rating */
+.star-rating{display:flex;gap:3px}
+.star{font-size:1.55rem;cursor:pointer;color:var(--border);transition:color .15s,transform .15s}
+.star:hover,.star.lit{color:var(--secondary)}
+.star.lit{text-shadow:0 0 8px var(--secondary)}
+
+/* progress */
+.prog-wrap{margin-bottom:10px}
+.prog-label{display:flex;justify-content:space-between;font-size:.75rem;color:var(--text2);margin-bottom:3px}
+.prog-track{height:7px;background:var(--border);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(to right,var(--primary),var(--secondary));transition:width .9s ease}
+
+/* map */
+#map{height:310px;border-radius:12px;overflow:hidden;z-index:1}
+.map-card{grid-column:1/-1}
+
+/* neon/cyber extras */
+[data-style="neon"]    .section-title,[data-style="neon"]    .logo{text-shadow:0 0 12px var(--primary)}
+[data-style="cyber"]   .section-title{letter-spacing:.14em}
+[data-style="retro"]   .section-title{font-family:'JetBrains Mono',monospace}
+[data-style="brutal"]  .section-title{letter-spacing:-.02em}
+
+/* responsive */
+@media(max-width:960px){.charts-grid{grid-template-columns:repeat(2,1fr)}.app-main{padding:16px}}
+@media(max-width:600px){.charts-grid{grid-template-columns:1fr}.inputs-grid{grid-template-columns:1fr}.app-header{padding:10px 14px}}
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─────────────────────────────────────────── -->
+<header class="app-header">
+  <div class="logo">◈ Showcase</div>
+  <div class="header-controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">🎨 Color</span>
+      <select id="colorSel">
+        <option value="ocean">🌊 Ocean</option>
+        <option value="forest">🌲 Forest</option>
+        <option value="sunset">🌅 Sunset</option>
+        <option value="purple">💜 Purple</option>
+        <option value="rose">🌹 Rose</option>
+        <option value="midnight">🌑 Midnight</option>
+        <option value="arctic">❄️ Arctic</option>
+        <option value="crimson">🔴 Crimson</option>
+        <option value="golden">✨ Golden</option>
+        <option value="emerald">💎 Emerald</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">🎭 Style</span>
+      <select id="styleSel">
+        <option value="glass">🪟 Glass</option>
+        <option value="minimal">✦ Minimal</option>
+        <option value="neuro">☁️ Neuro</option>
+        <option value="brutal">⬛ Brutal</option>
+        <option value="retro">📺 Retro</option>
+        <option value="material">◆ Material</option>
+        <option value="cyber">⚡ Cyber</option>
+        <option value="pastel">🌸 Pastel</option>
+        <option value="corporate">💼 Corporate</option>
+        <option value="neon">💡 Neon</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">✨ Animation</span>
+      <select id="animSel">
+        <option value="fade">Fade</option>
+        <option value="slide">Slide</option>
+        <option value="bounce">Bounce</option>
+        <option value="zoom">Zoom</option>
+        <option value="flip">Flip</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<!-- ─── MAIN ───────────────────────────────────────────── -->
+<main class="app-main">
+
+  <!-- CHARTS -->
+  <section>
+    <h2 class="section-title">📊 Analytics</h2>
+    <div class="charts-grid" id="chartsGrid">
+      <div class="card chart-card animate"><div class="chart-card-title">Monthly Income <span class="badge">+12.4%</span></div><div class="chart-container"><canvas id="c1"></canvas></div></div>
+      <div class="card chart-card animate"><div class="chart-card-title">Workers by Dept <span class="badge">142 total</span></div><div class="chart-container"><canvas id="c2"></canvas></div></div>
+      <div class="card chart-card animate"><div class="chart-card-title">Invoice Status <span class="badge">284 paid</span></div><div class="chart-container"><canvas id="c3"></canvas></div></div>
+      <div class="card chart-card animate"><div class="chart-card-title">Revenue vs Expenses <span class="badge">Q4</span></div><div class="chart-container"><canvas id="c4"></canvas></div></div>
+      <div class="card chart-card animate"><div class="chart-card-title">Performance Rates <span class="badge">by team</span></div><div class="chart-container"><canvas id="c5"></canvas></div></div>
+      <div class="card chart-card animate"><div class="chart-card-title">Budget Distribution <span class="badge">FY2024</span></div><div class="chart-container"><canvas id="c6"></canvas></div></div>
+      <div class="card chart-card animate"><div class="chart-card-title">Sales vs Leads <span class="badge">scatter</span></div><div class="chart-container"><canvas id="c7"></canvas></div></div>
+      <div class="card chart-card animate"><div class="chart-card-title">Top Products <span class="badge">YTD</span></div><div class="chart-container"><canvas id="c8"></canvas></div></div>
+      <div class="card chart-card animate"><div class="chart-card-title">Employee Growth <span class="badge">2021–24</span></div><div class="chart-container"><canvas id="c9"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- INPUTS -->
+  <section>
+    <h2 class="section-title">🎛️ Input Controls</h2>
+    <div class="inputs-grid">
+
+      <!-- Text -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Text Inputs</div>
+        <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" placeholder="John Appleseed"></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" placeholder="john@example.com"></div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pwd-wrap"><input type="password" id="pwdInp" class="form-input" placeholder="••••••••" style="padding-right:38px"><button class="pwd-toggle" onclick="togglePwd()">👁</button></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Search</label>
+          <div class="search-wrap"><span class="search-icon">🔍</span><input type="search" class="form-input" placeholder="Search…" list="srchList"><datalist id="srchList"><option value="Analytics Dashboard"><option value="Invoice Manager"><option value="Team Reports"><option value="Revenue Forecast"></datalist></div>
+        </div>
+      </div>
+
+      <!-- Number -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Number & Steppers</div>
+        <div class="form-group"><label class="form-label">Quantity</label><div class="number-wrap"><button class="num-btn" onclick="step('qty',-1)">−</button><input type="number" id="qty" class="form-input" value="42"><button class="num-btn" onclick="step('qty',1)">+</button></div></div>
+        <div class="form-group"><label class="form-label">Budget ($)</label><div class="number-wrap"><button class="num-btn" onclick="step('budget',-1000)">−</button><input type="number" id="budget" class="form-input" value="50000" step="1000"><button class="num-btn" onclick="step('budget',1000)">+</button></div></div>
+        <div class="form-group"><label class="form-label">Interest Rate (%)</label><div class="number-wrap"><button class="num-btn" onclick="step('rate',-.5)">−</button><input type="number" id="rate" class="form-input" value="3.5" step="0.5"><button class="num-btn" onclick="step('rate',.5)">+</button></div></div>
+        <div class="form-group"><label class="form-label">Year</label><div class="number-wrap"><button class="num-btn" onclick="step('yr',-1)">−</button><input type="number" id="yr" class="form-input" value="2024"><button class="num-btn" onclick="step('yr',1)">+</button></div></div>
+      </div>
+
+      <!-- Faders -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Faders / Sliders</div>
+        <div class="fader-group">
+          <div class="fader-item"><label>Volume</label><input type="range" min="0" max="100" value="72" oninput="updRange(this)"><span class="fader-value">72</span></div>
+          <div class="fader-item"><label>Bass</label><input type="range" min="0" max="100" value="50" oninput="updRange(this)"><span class="fader-value">50</span></div>
+          <div class="fader-item"><label>Treble</label><input type="range" min="0" max="100" value="65" oninput="updRange(this)"><span class="fader-value">65</span></div>
+          <div class="fader-item"><label>Brightness</label><input type="range" min="0" max="100" value="80" oninput="updRange(this)"><span class="fader-value">80</span></div>
+          <div class="fader-item"><label>Opacity</label><input type="range" min="0" max="100" value="100" oninput="updRange(this)"><span class="fader-value">100</span></div>
+          <div class="fader-item"><label>Blur</label><input type="range" min="0" max="100" value="20" oninput="updRange(this)"><span class="fader-value">20</span></div>
+        </div>
+      </div>
+
+      <!-- Date & Time -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Date & Time</div>
+        <div class="form-group"><label class="form-label">Date</label><input type="date" class="form-input" value="2024-03-15"></div>
+        <div class="form-group"><label class="form-label">Time</label><input type="time" class="form-input" value="14:30"></div>
+        <div class="form-group"><label class="form-label">Date & Time</label><input type="datetime-local" class="form-input" value="2024-03-15T14:30"></div>
+        <div class="form-group"><label class="form-label">Month</label><input type="month" class="form-input" value="2024-03"></div>
+        <div class="form-group"><label class="form-label">Week</label><input type="week" class="form-input" value="2024-W11"></div>
+      </div>
+
+      <!-- Color -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Color Picker</div>
+        <div class="form-group">
+          <label class="form-label">Brand Color</label>
+          <div style="display:flex;align-items:center;gap:12px">
+            <input type="color" id="cpick" value="#0077b6" oninput="updColor(this)">
+            <div><div style="font-size:.9rem;font-weight:600;font-family:'JetBrains Mono',monospace" id="chex">#0077b6</div><div style="font-size:.72rem;color:var(--text2)">Hex value</div></div>
+          </div>
+          <div class="palette">
+            <div class="swatch active" style="background:#0077b6" onclick="pickSwatch('#0077b6',this)"></div>
+            <div class="swatch" style="background:#7c3aed" onclick="pickSwatch('#7c3aed',this)"></div>
+            <div class="swatch" style="background:#be123c" onclick="pickSwatch('#be123c',this)"></div>
+            <div class="swatch" style="background:#16a34a" onclick="pickSwatch('#16a34a',this)"></div>
+            <div class="swatch" style="background:#ea580c" onclick="pickSwatch('#ea580c',this)"></div>
+            <div class="swatch" style="background:#d97706" onclick="pickSwatch('#d97706',this)"></div>
+            <div class="swatch" style="background:#0891b2" onclick="pickSwatch('#0891b2',this)"></div>
+            <div class="swatch" style="background:#ec4899" onclick="pickSwatch('#ec4899',this)"></div>
+          </div>
+          <div id="cprev" style="height:44px;border-radius:10px;background:#0077b6;margin-top:10px;display:flex;align-items:center;justify-content:center;font-size:.78rem;color:#fff;font-weight:500;transition:background .3s">Preview</div>
+        </div>
+      </div>
+
+      <!-- Select -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Select Dropdowns</div>
+        <div class="form-group"><label class="form-label">Department</label><select class="form-select"><option>Engineering</option><option>Design</option><option>Marketing</option><option>Finance</option><option>HR</option><option>Sales</option></select></div>
+        <div class="form-group"><label class="form-label">Status</label><select class="form-select"><option>Active</option><option>Pending</option><option>Inactive</option><option>Archived</option></select></div>
+        <div class="form-group"><label class="form-label">Currency</label><select class="form-select"><option>USD – US Dollar</option><option>EUR – Euro</option><option>GBP – British Pound</option><option>JPY – Japanese Yen</option><option>CHF – Swiss Franc</option></select></div>
+        <div class="form-group"><label class="form-label">Priority</label><select class="form-select"><option>🔴 Critical</option><option>🟠 High</option><option>🟡 Medium</option><option>🟢 Low</option></select></div>
+      </div>
+
+      <!-- Multi-select -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Multi-Select</div>
+        <div class="form-group">
+          <label class="form-label">Technologies</label>
+          <div class="multiselect" id="ms1">
+            <div class="ms-display" onclick="toggleMs('ms1')"><span class="ms-placeholder">Select technologies…</span><span class="ms-arrow">▾</span></div>
+            <div class="ms-dropdown">
+              <div class="ms-option" data-val="React" onclick="pickMs('ms1',this)"><span class="ms-check"></span>React</div>
+              <div class="ms-option" data-val="Vue.js" onclick="pickMs('ms1',this)"><span class="ms-check"></span>Vue.js</div>
+              <div class="ms-option" data-val="Angular" onclick="pickMs('ms1',this)"><span class="ms-check"></span>Angular</div>
+              <div class="ms-option" data-val="Node.js" onclick="pickMs('ms1',this)"><span class="ms-check"></span>Node.js</div>
+              <div class="ms-option" data-val="Python" onclick="pickMs('ms1',this)"><span class="ms-check"></span>Python</div>
+              <div class="ms-option" data-val="Go" onclick="pickMs('ms1',this)"><span class="ms-check"></span>Go</div>
+              <div class="ms-option" data-val="Rust" onclick="pickMs('ms1',this)"><span class="ms-check"></span>Rust</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Permissions</label>
+          <div class="multiselect" id="ms2">
+            <div class="ms-display" onclick="toggleMs('ms2')"><span class="ms-placeholder">Select permissions…</span><span class="ms-arrow">▾</span></div>
+            <div class="ms-dropdown">
+              <div class="ms-option" data-val="Read"    onclick="pickMs('ms2',this)"><span class="ms-check"></span>Read</div>
+              <div class="ms-option" data-val="Write"   onclick="pickMs('ms2',this)"><span class="ms-check"></span>Write</div>
+              <div class="ms-option" data-val="Execute" onclick="pickMs('ms2',this)"><span class="ms-check"></span>Execute</div>
+              <div class="ms-option" data-val="Admin"   onclick="pickMs('ms2',this)"><span class="ms-check"></span>Admin</div>
+              <div class="ms-option" data-val="Delete"  onclick="pickMs('ms2',this)"><span class="ms-check"></span>Delete</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Regions</label>
+          <div class="multiselect" id="ms3">
+            <div class="ms-display" onclick="toggleMs('ms3')"><span class="ms-placeholder">Select regions…</span><span class="ms-arrow">▾</span></div>
+            <div class="ms-dropdown">
+              <div class="ms-option" data-val="Americas" onclick="pickMs('ms3',this)"><span class="ms-check"></span>Americas</div>
+              <div class="ms-option" data-val="Europe"   onclick="pickMs('ms3',this)"><span class="ms-check"></span>Europe</div>
+              <div class="ms-option" data-val="Asia"     onclick="pickMs('ms3',this)"><span class="ms-check"></span>Asia</div>
+              <div class="ms-option" data-val="MENA"     onclick="pickMs('ms3',this)"><span class="ms-check"></span>MENA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkboxes & Radio -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Checkboxes & Radio</div>
+        <div style="margin-bottom:14px">
+          <div class="form-label" style="margin-bottom:8px">Features</div>
+          <label class="cb-row"><input type="checkbox" checked><div class="cb-box"></div><span class="cb-label">Analytics Dashboard</span></label>
+          <label class="cb-row"><input type="checkbox" checked><div class="cb-box"></div><span class="cb-label">Real-time Notifications</span></label>
+          <label class="cb-row"><input type="checkbox"><div class="cb-box"></div><span class="cb-label">API Access</span></label>
+          <label class="cb-row"><input type="checkbox"><div class="cb-box"></div><span class="cb-label">Team Collaboration</span></label>
+        </div>
+        <div>
+          <div class="form-label" style="margin-bottom:8px">Plan</div>
+          <label class="rb-row"><input type="radio" name="plan" checked><div class="rb-circle"></div><span class="rb-label">Starter · Free</span></label>
+          <label class="rb-row"><input type="radio" name="plan"><div class="rb-circle"></div><span class="rb-label">Pro · $29/mo</span></label>
+          <label class="rb-row"><input type="radio" name="plan"><div class="rb-circle"></div><span class="rb-label">Enterprise · Custom</span></label>
+        </div>
+      </div>
+
+      <!-- Toggles -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Toggles & Switches</div>
+        <div class="toggle-row"><span class="toggle-text">Dark Mode</span><label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+        <div class="toggle-row"><span class="toggle-text">Notifications</span><label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+        <div class="toggle-row"><span class="toggle-text">Auto-save</span><label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+        <div class="toggle-row"><span class="toggle-text">2FA Security</span><label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label></div>
+        <div class="toggle-row"><span class="toggle-text">Marketing Emails</span><label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label></div>
+        <div class="toggle-row"><span class="toggle-text">Beta Features</span><label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label></div>
+        <div class="toggle-row"><span class="toggle-text">Compact View</span><label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label></div>
+      </div>
+
+      <!-- File Upload -->
+      <div class="card input-card animate">
+        <div class="input-card-title">File Upload</div>
+        <div class="file-drop" id="fdrop">
+          <input type="file" multiple onchange="onFiles(this.files)">
+          <div class="file-drop-icon">📂</div>
+          <div class="file-drop-text">Drop files here or click to browse</div>
+          <div class="file-drop-sub">PNG, JPG, PDF · up to 50 MB</div>
+        </div>
+        <div class="file-list" id="flist"></div>
+      </div>
+
+      <!-- Textarea -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Textarea</div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" rows="4" placeholder="Write a description…">This showcase demonstrates cutting-edge form controls and data visualisations with 10 colour themes, 10 style templates, and 5 animation types.</textarea></div>
+        <div class="form-group"><label class="form-label">Internal Notes</label><textarea class="form-input" rows="3" placeholder="Add notes…"></textarea></div>
+      </div>
+
+      <!-- Tags -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Tags Input</div>
+        <div class="form-group">
+          <label class="form-label">Skills <small style="opacity:.6">(Enter or comma)</small></label>
+          <div class="tags-wrap" id="tw1">
+            <div class="tag-chip">JavaScript<button onclick="rmTag(this)">×</button></div>
+            <div class="tag-chip">TypeScript<button onclick="rmTag(this)">×</button></div>
+            <div class="tag-chip">React<button onclick="rmTag(this)">×</button></div>
+            <input type="text" class="tags-input" placeholder="Add skill…" onkeydown="addTag(event,'tw1')">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Labels</label>
+          <div class="tags-wrap" id="tw2">
+            <div class="tag-chip">urgent<button onclick="rmTag(this)">×</button></div>
+            <div class="tag-chip">q4<button onclick="rmTag(this)">×</button></div>
+            <input type="text" class="tags-input" placeholder="Add label…" onkeydown="addTag(event,'tw2')">
+          </div>
+        </div>
+      </div>
+
+      <!-- Rating & Progress -->
+      <div class="card input-card animate">
+        <div class="input-card-title">Rating & Progress</div>
+        <div class="form-group">
+          <label class="form-label">Overall Rating</label>
+          <div class="star-rating" id="sr1">
+            <span class="star lit" onclick="rate('sr1',1)">★</span><span class="star lit" onclick="rate('sr1',2)">★</span>
+            <span class="star lit" onclick="rate('sr1',3)">★</span><span class="star lit" onclick="rate('sr1',4)">★</span>
+            <span class="star" onclick="rate('sr1',5)">★</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Experience</label>
+          <div class="star-rating" id="sr2">
+            <span class="star lit" onclick="rate('sr2',1)">★</span><span class="star lit" onclick="rate('sr2',2)">★</span>
+            <span class="star lit" onclick="rate('sr2',3)">★</span><span class="star" onclick="rate('sr2',4)">★</span>
+            <span class="star" onclick="rate('sr2',5)">★</span>
+          </div>
+        </div>
+        <div style="margin-top:4px">
+          <div class="prog-wrap"><div class="prog-label"><span>Revenue Goal</span><span>87%</span></div><div class="prog-track"><div class="prog-fill" style="width:87%"></div></div></div>
+          <div class="prog-wrap"><div class="prog-label"><span>Satisfaction</span><span>93%</span></div><div class="prog-track"><div class="prog-fill" style="width:93%"></div></div></div>
+          <div class="prog-wrap"><div class="prog-label"><span>Tasks Done</span><span>61%</span></div><div class="prog-track"><div class="prog-fill" style="width:61%"></div></div></div>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="card input-card animate map-card">
+        <div class="input-card-title">📍 Interactive Map</div>
+        <div id="map"></div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<script>
+// ─── HELPERS ───────────────────────────────────────────────
+const $  = id => document.getElementById(id);
+const cv = n  => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const H  = document.documentElement;
+
+// ─── THEME CONTROLS ────────────────────────────────────────
+$('colorSel').addEventListener('change', e => {
+  H.dataset.color = e.target.value;
+  setTimeout(() => { rebuildCharts(); updMapTiles(); }, 40);
+});
+$('styleSel').addEventListener('change', e => { H.dataset.style = e.target.value; replay(); });
+$('animSel').addEventListener('change',  e => { H.dataset.anim  = e.target.value; replay(); });
+
+function replay() {
+  document.querySelectorAll('.animate').forEach(el => {
+    el.classList.remove('animate'); void el.offsetWidth; el.classList.add('animate');
+  });
+}
+
+// ─── CHARTS ────────────────────────────────────────────────
+const MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let CI = {};
+
+function gc() { return [cv('--c1'),cv('--c2'),cv('--c3'),cv('--c4'),cv('--c5'),cv('--c6')]; }
+
+function baseOpts(legend=false) {
+  const t2 = cv('--text2'), bd = cv('--border');
+  return {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend: legend ? {display:true,labels:{color:t2,font:{size:10},boxWidth:12,padding:8}} : {display:false},
+      tooltip:{backgroundColor:'rgba(0,0,0,.85)',titleColor:'#fff',bodyColor:'rgba(255,255,255,.7)',cornerRadius:8,padding:10,borderColor:cv('--primary'),borderWidth:1}
+    },
+    scales:{
+      x:{grid:{color:bd,lineWidth:.5},ticks:{color:t2,font:{size:10}}},
+      y:{grid:{color:bd,lineWidth:.5},ticks:{color:t2,font:{size:10}}}
+    }
+  };
+}
+
+function radialOpts() {
+  const t2 = cv('--text2'), bd = cv('--border');
+  return {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:true,labels:{color:t2,font:{size:10},boxWidth:12}},tooltip:{backgroundColor:'rgba(0,0,0,.85)',cornerRadius:8,padding:10}},
+    scales:{r:{grid:{color:bd},ticks:{display:false},pointLabels:{color:t2,font:{size:9}},beginAtZero:true,max:100}}
+  };
+}
+
+function donutOpts() {
+  const t2 = cv('--text2');
+  return {
+    responsive:true, maintainAspectRatio:false, cutout:'65%',
+    plugins:{legend:{display:true,position:'right',labels:{color:t2,font:{size:10},boxWidth:12,padding:8}},tooltip:{backgroundColor:'rgba(0,0,0,.85)',cornerRadius:8,padding:10}}
+  };
+}
+
+function buildCharts() {
+  const [c1,c2,c3,c4,c5,c6] = gc();
+  const t2 = cv('--text2'), bd = cv('--border');
+
+  CI.c1 = new Chart($('c1'),{type:'line',data:{labels:MO,datasets:[{data:[42,47,44,51,49,55,58,62,59,65,70,74],borderColor:c1,backgroundColor:c1+'28',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:c1}]},options:baseOpts()});
+
+  CI.c2 = new Chart($('c2'),{type:'bar',data:{labels:['Eng','Design','Mktg','Finance','HR','Sales'],datasets:[{data:[38,15,22,18,12,37],backgroundColor:[c1+'cc',c2+'cc',c3+'cc',c4+'cc',c5+'cc',c6+'cc'],borderRadius:6,borderSkipped:false}]},options:baseOpts()});
+
+  CI.c3 = new Chart($('c3'),{type:'doughnut',data:{labels:['Paid','Pending','Overdue','Draft'],datasets:[{data:[284,96,34,62],backgroundColor:[c1+'ee',c2+'ee',c3+'ee',c4+'ee'],borderColor:'transparent',hoverOffset:8}]},options:donutOpts()});
+
+  CI.c4 = new Chart($('c4'),{type:'line',data:{labels:MO.slice(0,8),datasets:[{label:'Revenue',data:[110,125,118,134,142,138,155,162],borderColor:c1,backgroundColor:c1+'22',fill:true,tension:.4,pointRadius:3},{label:'Expenses',data:[88,94,91,99,103,108,112,118],borderColor:c3,backgroundColor:c3+'15',fill:true,tension:.4,pointRadius:3}]},options:baseOpts(true)});
+
+  CI.c5 = new Chart($('c5'),{type:'radar',data:{labels:['Speed','Quality','Collab','Innovation','Support','Delivery'],datasets:[{label:'Team A',data:[85,92,78,88,76,90],borderColor:c1,backgroundColor:c1+'28',pointBackgroundColor:c1},{label:'Team B',data:[72,85,91,76,88,82],borderColor:c3,backgroundColor:c3+'28',pointBackgroundColor:c3}]},options:radialOpts()});
+
+  CI.c6 = new Chart($('c6'),{type:'pie',data:{labels:['R&D','Marketing','Ops','HR','IT','Other'],datasets:[{data:[32,22,18,12,10,6],backgroundColor:[c1+'ee',c2+'ee',c3+'ee',c4+'ee',c5+'ee',c6+'ee'],borderColor:'transparent',hoverOffset:8}]},options:donutOpts()});
+
+  const rand=(n,a,b)=>Array.from({length:n},()=>({x:+(Math.random()*(b-a)+a).toFixed(1),y:+(Math.random()*(b-a)+a).toFixed(1)}));
+  CI.c7 = new Chart($('c7'),{type:'scatter',data:{datasets:[{label:'Enterprise',data:rand(15,20,100),backgroundColor:c1+'99',pointRadius:5},{label:'SMB',data:rand(20,10,70),backgroundColor:c3+'99',pointRadius:4}]},options:baseOpts(true)});
+
+  CI.c8 = new Chart($('c8'),{type:'bar',data:{labels:['Pro Plan','Enterprise','Starter','Add-ons','Services','Training'],datasets:[{data:[480,320,240,180,140,90],backgroundColor:c1+'cc',borderRadius:4}]},options:{...baseOpts(),indexAxis:'y',scales:{x:{grid:{color:bd,lineWidth:.5},ticks:{color:t2,font:{size:10}}},y:{grid:{display:false},ticks:{color:t2,font:{size:10}}}}}});
+
+  CI.c9 = new Chart($('c9'),{type:'bar',data:{labels:['2021','2022','2023','2024'],datasets:[{label:'Hired',data:[24,31,28,42],backgroundColor:c1+'cc',borderRadius:4},{label:'Departed',data:[8,11,9,14],backgroundColor:c4+'cc',borderRadius:4}]},options:baseOpts(true)});
+}
+
+function rebuildCharts() {
+  Object.values(CI).forEach(c => c.destroy());
+  CI = {};
+  buildCharts();
+}
+
+// ─── MAP ───────────────────────────────────────────────────
+let map, tile;
+function initMap() {
+  map = L.map('map').setView([48.85, 11.0], 4);
+  updMapTiles();
+  [[48.8566,2.3522,'Paris HQ','142 staff'],[51.5074,-0.1278,'London','98 staff'],
+   [40.7128,-74.006,'New York','210 staff'],[35.6762,139.6503,'Tokyo','67 staff'],
+   [52.52,13.405,'Berlin','54 staff'],[1.3521,103.8198,'Singapore','39 staff']]
+  .forEach(([la,lo,n,i]) => L.circleMarker([la,lo],{radius:9,fillColor:cv('--primary')||'#0077b6',color:'#fff',weight:2,fillOpacity:.85}).bindPopup(`<b>${n}</b><br>${i}`).addTo(map));
+}
+function updMapTiles() {
+  if(tile) map.removeLayer(tile);
+  const dark = H.dataset.color !== 'arctic';
+  tile = L.tileLayer(
+    dark ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+         : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {attribution:'© OpenStreetMap',maxZoom:19}
+  ).addTo(map);
+}
+
+// ─── RANGE SLIDERS ─────────────────────────────────────────
+function updRange(inp) {
+  const pct = ((inp.value-inp.min)/(inp.max-inp.min))*100;
+  inp.style.setProperty('--val', pct+'%');
+  const row = inp.closest('.fader-item');
+  if(row) row.querySelector('.fader-value').textContent = inp.value;
+}
+document.querySelectorAll('input[type="range"]').forEach(updRange);
+
+// ─── NUMBER STEPPER ────────────────────────────────────────
+function step(id, delta) {
+  const el = $(id), s = parseFloat(el.step)||1;
+  el.value = (parseFloat(el.value)+delta).toFixed(Math.abs(delta)<1?1:0);
+}
+
+// ─── PASSWORD ──────────────────────────────────────────────
+function togglePwd() {
+  const inp = $('pwdInp');
+  inp.type = inp.type==='password' ? 'text' : 'password';
+}
+
+// ─── COLOR PICKER ──────────────────────────────────────────
+function updColor(inp) {
+  $('chex').textContent = inp.value;
+  $('cprev').style.background = inp.value;
+}
+function pickSwatch(hex, el) {
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  $('cpick').value = hex; updColor({value:hex});
+}
+
+// ─── MULTI-SELECT ──────────────────────────────────────────
+function toggleMs(id) {
+  const el=$(id), was=el.classList.contains('open');
+  document.querySelectorAll('.multiselect.open').forEach(m=>m.classList.remove('open'));
+  if(!was) el.classList.add('open');
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('.multiselect')) document.querySelectorAll('.multiselect.open').forEach(m=>m.classList.remove('open')); });
+
+function pickMs(id, opt) {
+  const val = opt.dataset.val;
+  opt.classList.toggle('selected');
+  const disp = document.querySelector(`#${id} .ms-display`);
+  const existing = [...disp.querySelectorAll('.ms-tag')].find(t=>t.dataset.val===val);
+  if(existing) { existing.remove(); }
+  else {
+    const tag = document.createElement('div');
+    tag.className='ms-tag'; tag.dataset.val=val;
+    tag.innerHTML=`${val}<button onclick="rmMsTag('${id}','${val}',this);event.stopPropagation()">×</button>`;
+    disp.insertBefore(tag, disp.querySelector('.ms-arrow'));
+  }
+  const ph = disp.querySelector('.ms-placeholder');
+  if(ph) ph.style.display = disp.querySelectorAll('.ms-tag').length ? 'none' : '';
+}
+function rmMsTag(id, val, btn) {
+  document.querySelector(`#${id} .ms-option[data-val="${val}"]`)?.classList.remove('selected');
+  btn.closest('.ms-tag').remove();
+  const disp = document.querySelector(`#${id} .ms-display`);
+  const ph = disp.querySelector('.ms-placeholder');
+  if(ph && !disp.querySelectorAll('.ms-tag').length) ph.style.display='';
+}
+
+// ─── TAGS INPUT ────────────────────────────────────────────
+function addTag(e, wId) {
+  if(e.key!=='Enter' && e.key!==',') return;
+  e.preventDefault();
+  const inp=e.target, val=inp.value.replace(',','').trim();
+  if(!val) return;
+  const chip=document.createElement('div'); chip.className='tag-chip';
+  chip.innerHTML=`${val}<button onclick="rmTag(this)">×</button>`;
+  $(wId).insertBefore(chip,inp); inp.value='';
+}
+function rmTag(btn) { btn.closest('.tag-chip').remove(); }
+
+// ─── STAR RATING ───────────────────────────────────────────
+function rate(id, n) {
+  document.querySelectorAll(`#${id} .star`).forEach((s,i)=>s.classList.toggle('lit',i<n));
+}
+
+// ─── FILE DROP ─────────────────────────────────────────────
+const fd=$('fdrop');
+['dragover','dragenter'].forEach(ev=>fd.addEventListener(ev,e=>{e.preventDefault();fd.classList.add('drag-over')}));
+['dragleave','drop'].forEach(ev=>fd.addEventListener(ev,()=>fd.classList.remove('drag-over')));
+fd.addEventListener('drop',e=>{e.preventDefault();onFiles(e.dataTransfer.files)});
+function onFiles(files) {
+  const list=$('flist');
+  [...files].forEach(f=>{
+    const d=document.createElement('div'); d.className='file-item';
+    d.innerHTML=`<span>📄</span><span>${f.name}</span><span>${(f.size/1024).toFixed(0)} KB</span>`;
+    list.appendChild(d);
+  });
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{ buildCharts(); initMap(); });
+</script>
+</body>
+</html>
